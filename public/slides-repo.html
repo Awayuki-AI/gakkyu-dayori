@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>学級便りツールのリポジトリ管理</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --sky: #5b9bd5;
+        --sky-soft: #e8f3fb;
+        --mint: #3aa8a0;
+        --mint-soft: #e5f6f3;
+        --peach: #f4e6d8;
+        --ink: #2c3848;
+        --muted: #5a6b7d;
+        --paper: #fffdf9;
+        --line: #c5d3de;
+        --ok: #2f8f7b;
+        --ng: #c45c5c;
+        --shadow: 0 18px 48px rgba(70, 110, 150, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background:
+          radial-gradient(circle at 12% 18%, #dff0ff 0%, transparent 42%),
+          radial-gradient(circle at 88% 12%, #e4f8f2 0%, transparent 38%),
+          linear-gradient(160deg, #f7fbff 0%, #eef6f8 48%, #f8f3ea 100%);
+        color: var(--ink);
+        font-family: "BIZ UDGothic", "Hiragino Sans", sans-serif;
+      }
+
+      .deck {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .slide {
+        display: none;
+        width: min(1120px, 96vw);
+        min-height: min(680px, 88vh);
+        padding: 48px 56px;
+        border-radius: 28px;
+        background: var(--paper);
+        border: 3px solid #9ec0d8;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .slide.active {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        animation: rise 0.35s ease;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 100%;
+        height: 10px;
+        background: linear-gradient(90deg, var(--sky), #7ec8c0 55%, #f0c9a0);
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: var(--sky);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: 0.04em;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        line-height: 1.35;
+        color: var(--ink);
+      }
+
+      h1 {
+        font-size: clamp(2.2rem, 4vw, 3.2rem);
+      }
+
+      h2 {
+        font-size: clamp(1.7rem, 3vw, 2.3rem);
+      }
+
+      .lead {
+        margin: 0;
+        font-size: 1.25rem;
+        line-height: 1.8;
+        color: var(--muted);
+      }
+
+      .meta {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--sky-soft);
+        color: var(--sky);
+        font-weight: 700;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .card {
+        border-radius: 20px;
+        padding: 22px 20px;
+        border: 2px solid var(--line);
+        background: #fff;
+      }
+
+      .card h3 {
+        margin: 0 0 12px;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-size: 1.2rem;
+        color: var(--sky);
+      }
+
+      .card p,
+      .card li {
+        margin: 0;
+        line-height: 1.7;
+        color: var(--ink);
+        font-size: 1.02rem;
+      }
+
+      .card.goal {
+        background: linear-gradient(180deg, #eff7ff, #fff);
+        border-color: #a9ccea;
+      }
+
+      .card.now {
+        background: linear-gradient(180deg, #eefaf6, #fff);
+        border-color: #a9ddd5;
+      }
+
+      .card.strategy {
+        background: linear-gradient(180deg, #fff6ec, #fff);
+        border-color: #e8c9a8;
+      }
+
+      .card.strategy h3 {
+        color: #c4844a;
+      }
+
+      .tree {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .tree li {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 16px;
+        align-items: start;
+        padding: 14px 18px;
+        border-radius: 16px;
+        background: #fff;
+        border: 2px solid var(--line);
+      }
+
+      .tree code {
+        font-family: "BIZ UDGothic", monospace;
+        font-weight: 700;
+        color: var(--sky);
+        font-size: 1.05rem;
+      }
+
+      .tree span {
+        color: var(--ink);
+        line-height: 1.6;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .panel {
+        border-radius: 20px;
+        padding: 24px;
+        border: 2px solid var(--line);
+        background: #fff;
+      }
+
+      .panel.ok {
+        background: linear-gradient(180deg, var(--mint-soft), #fff);
+        border-color: #9fd4cb;
+      }
+
+      .panel.ng {
+        background: linear-gradient(180deg, #fdeeee, #fff);
+        border-color: #ecc0c0;
+      }
+
+      .panel h3 {
+        margin: 0 0 14px;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-size: 1.25rem;
+      }
+
+      .panel.ok h3 {
+        color: var(--ok);
+      }
+
+      .panel.ng h3 {
+        color: var(--ng);
+      }
+
+      .panel ul {
+        margin: 0;
+        padding-left: 1.2em;
+        line-height: 1.85;
+        font-size: 1.05rem;
+      }
+
+      .ssot {
+        margin-top: 4px;
+        padding: 18px 22px;
+        border-radius: 18px;
+        background: var(--sky-soft);
+        border: 2px dashed #9ec0d8;
+        font-size: 1.1rem;
+        line-height: 1.7;
+      }
+
+      .ssot strong {
+        color: var(--sky);
+      }
+
+      .focus-list {
+        display: grid;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .focus-list li {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 16px;
+        align-items: start;
+        padding: 18px 20px;
+        border-radius: 18px;
+        background: #fff;
+        border: 2px solid var(--line);
+      }
+
+      .num {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: var(--sky-soft);
+        color: var(--sky);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        font-size: 1.4rem;
+      }
+
+      .focus-list h3 {
+        margin: 0 0 6px;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-size: 1.2rem;
+      }
+
+      .focus-list p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .next-box {
+        margin-top: 8px;
+        padding: 28px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #eef7ff, #f4fff9);
+        border: 2px solid #b7d5ea;
+        font-size: 1.35rem;
+        line-height: 1.8;
+      }
+
+      .next-box strong {
+        color: var(--sky);
+      }
+
+      .nav {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        z-index: 10;
+      }
+
+      .nav button {
+        border: none;
+        border-radius: 999px;
+        padding: 12px 18px;
+        background: #fff;
+        color: var(--sky);
+        border: 2px solid #9ec0d8;
+        font-family: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(70, 110, 150, 0.12);
+      }
+
+      .nav button:hover {
+        background: var(--sky-soft);
+      }
+
+      .progress {
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(255, 253, 249, 0.92);
+        border: 2px solid #9ec0d8;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .hint {
+        position: fixed;
+        left: 24px;
+        bottom: 24px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        background: rgba(255, 253, 249, 0.85);
+        border-radius: 999px;
+        padding: 8px 14px;
+        border: 1px solid var(--line);
+      }
+
+      @media (max-width: 900px) {
+        .slide {
+          padding: 32px 24px;
+          min-height: auto;
+        }
+
+        .grid-3,
+        .split,
+        .tree li,
+        .focus-list li {
+          grid-template-columns: 1fr;
+        }
+
+        .hint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="deck" id="deck">
+      <!-- 1. タイトル -->
+      <section class="slide active" data-slide="1">
+        <p class="eyebrow">AI-Driven School（ADS-pro）第2回講義</p>
+        <h1>学級便りツールの<br />リポジトリ管理</h1>
+        <p class="lead">
+          リポジトリ：gakkyu-dayori<br />
+          「誰が読んでも・AIが手伝っても、同じ方針で続けられる」置き方を考える
+        </p>
+        <div class="meta">
+          <span class="chip">リポジトリ管理のこだわり</span>
+          <span>提出用スライド</span>
+        </div>
+      </section>
+
+      <!-- 2. GPS -->
+      <section class="slide" data-slide="2">
+        <p class="eyebrow">GPS</p>
+        <h2>ゴール／現在地／戦略</h2>
+        <div class="grid-3">
+          <article class="card goal">
+            <h3>ゴール</h3>
+            <p>
+              便りを「毎回、先生が全部チェックしないと出せない状態」から、<strong>「決めた条件なら出してよい仕組みで回る状態」</strong>にする。
+            </p>
+          </article>
+          <article class="card now">
+            <h3>現在地</h3>
+            <p>
+              アプリ本体は動き、Drive保存まで使える。<br />
+              リポジトリの「決めごと」は、まだ薄かった。
+            </p>
+          </article>
+          <article class="card strategy">
+            <h3>戦略</h3>
+            <p>
+              人が読む入り口と、AIへの指示と、秘密の置き場を分ける。<br />
+              正本は1つに決める。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. フォルダ構成 -->
+      <section class="slide" data-slide="3">
+        <p class="eyebrow">フォルダ構成</p>
+        <h2>実際のリポジトリの骨格</h2>
+        <ul class="tree">
+          <li>
+            <code>README.md</code>
+            <span>人が読む入り口。何のアプリか、なぜ作ったか、使い方。</span>
+          </li>
+          <li>
+            <code>src/</code>
+            <span>アプリ本体のプログラム（画面・PDF・Drive保存など）。</span>
+          </li>
+          <li>
+            <code>public/</code>
+            <span>背景イラストや発表用図解などの素材。</span>
+          </li>
+          <li>
+            <code>AGENTS.md</code>
+            <span>AIへの決めごとを1か所に集めた正本。</span>
+          </li>
+          <li>
+            <code>設定ファイル類</code>
+            <span
+              >`package.json` / `vite.config.ts` / `vercel.json` /
+              `.gitignore` など。</span
+            >
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4. 読ませる／読ませない -->
+      <section class="slide" data-slide="4">
+        <p class="eyebrow">AIとの役割分担</p>
+        <h2>読ませるもの・読ませないもの</h2>
+        <div class="split">
+          <article class="panel ok">
+            <h3>読ませる</h3>
+            <ul>
+              <li>方針（AGENTS.md）</li>
+              <li>お手本・説明（README.md）</li>
+              <li>コードの置き場の約束（src / public）</li>
+            </ul>
+          </article>
+          <article class="panel ng">
+            <h3>読ませない</h3>
+            <ul>
+              <li>児童の名前・写真などの個人情報</li>
+              <li>鍵（APIキー・クライアントID）</li>
+              <li>端末の外へ写真を出す仕組みの追加</li>
+            </ul>
+          </article>
+        </div>
+        <p class="ssot">
+          <strong>正本は1つ（SSoT）。</strong
+          >AIへの決めごとは AGENTS.md に集める。散らばらせない。
+        </p>
+      </section>
+
+      <!-- 5. こだわり -->
+      <section class="slide" data-slide="5">
+        <p class="eyebrow">私のこだわり</p>
+        <h2>今回、自分で決めて足した2つ</h2>
+        <p class="lead">
+          今までは Cursor と GitHub
+          が自動で作った素の状態だった。今回は自分で決めた。
+        </p>
+        <ol class="focus-list">
+          <li>
+            <div class="num">1</div>
+            <div>
+              <h3>AGENTS.md を新規作成</h3>
+              <p>AIへの決めごとを1か所に集めた。正本を決めた。</p>
+            </div>
+          </li>
+          <li>
+            <div class="num">2</div>
+            <div>
+              <h3>.gitignore に .env を追加</h3>
+              <p>秘密情報を上げない決めごとを、ファイルとして残した。</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 6. 次にやること -->
+      <section class="slide" data-slide="6">
+        <p class="eyebrow">次にやること</p>
+        <h2>少しずつ、正本を厚くする</h2>
+        <div class="next-box">
+          便りのルールを <strong>AGENTS.md</strong> に<br />
+          少しずつ集めていく。
+        </div>
+        <p class="lead">
+          一気に完璧にしない。使うたびに気づいた約束を、正本へ戻す。
+        </p>
+        <div class="meta">
+          <span class="chip">ご清聴ありがとうございました</span>
+          <span>gakkyu-dayori</span>
+        </div>
+      </section>
+    </main>
+
+    <div class="hint">← → またはクリックで進む</div>
+    <div class="nav">
+      <span class="progress" id="progress">1 / 6</span>
+      <button type="button" id="prev" aria-label="前へ">前へ</button>
+      <button type="button" id="next" aria-label="次へ">次へ</button>
+    </div>
+
+    <script>
+      const slides = [...document.querySelectorAll(".slide")];
+      let index = 0;
+
+      function show(i) {
+        index = Math.max(0, Math.min(slides.length - 1, i));
+        slides.forEach((s, n) => s.classList.toggle("active", n === index));
+        document.getElementById("progress").textContent =
+          `${index + 1} / ${slides.length}`;
+      }
+
+      document.getElementById("prev").addEventListener("click", () => {
+        show(index - 1);
+      });
+      document.getElementById("next").addEventListener("click", () => {
+        show(index + 1);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          show(index + 1);
+        }
+        if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          show(index - 1);
+        }
+        if (e.key === "Home") show(0);
+        if (e.key === "End") show(slides.length - 1);
+      });
+
+      document.getElementById("deck").addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        const mid = window.innerWidth / 2;
+        if (e.clientX >= mid) show(index + 1);
+        else show(index - 1);
+      });
+    </script>
+  </body>
+</html>
